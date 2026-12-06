@@ -1,64 +1,95 @@
-# GIST 604B – OpenStreetMap & PostGIS Spatial Analysis
+# OpenStreetMap and PostGIS: Spatial Analysis of Adirondack Freshwater Proximity
 
-**University of Arizona | Fall 2026**
+**Student:** Parker LeClair  
+**Course:** GIST 604B – Open Source GIS  
+**Module:** 5 – OpenStreetMap and PostGIS  
+**University of Arizona**  
+**Semester:** Fall 2026
 
-This repository contains geographic information science workflows developed using Python, OpenStreetMap (OSM), PostgreSQL, PostGIS, and GeoPandas.
+## Project Description
 
-The project includes the original Arizona spatial analysis exercises and an independent analysis examining the proximity of roads to rivers and streams within Adirondack Park, New York, as a geographic indicator of potential road-salt exposure.
+This repository contains spatial database and geographic analysis workflows developed using OpenStreetMap (OSM), PostgreSQL, PostGIS, Python, and GeoPandas. The coursework includes spatial SQL exercises using Arizona OpenStreetMap data and an independent environmental analysis examining the proximity of mapped roads to rivers and streams within Adirondack Park, New York.
 
-## Independent Project: Adirondack Road-Salt Exposure
+The Adirondack analysis identifies geographic locations where freshwater features occur near selected roads, providing a preliminary screening inventory for future investigation of potential road-salt impacts rather than a measurement of environmental contamination.
 
-### Project Overview
+## Tools and Technologies
 
-Road salt is widely used for winter road maintenance in New York State. While it improves driving conditions, dissolved salt can enter freshwater ecosystems through surface runoff, drainage systems, and groundwater transport, potentially increasing chloride concentrations.
+- **PostgreSQL 15** – Relational database management
+- **PostGIS 3.3** – Spatial SQL, geometry processing, and geographic analysis
+- **OpenStreetMap / Geofabrik** – Road and freshwater feature datasets
+- **Python** – Data processing and workflow automation
+- **GeoPandas** – Geospatial data processing and visualization
+- **Jupyter Notebook** – Interactive analysis and presentation of results
+- **Docker and Docker Compose** – Containerized PostGIS database
+- **GitHub Codespaces / VS Code** – Development environment
+- **SQL** – Spatial queries, filtering, aggregation, and geometry operations
+- **Git and GitHub** – Version control and project documentation
 
-This project investigates the spatial relationship between mapped roads and waterways within Adirondack Park. Using OpenStreetMap data and the official Adirondack Park boundary, the analysis identifies river and stream segments located within 100 meters of selected roads.
+## What I Did
 
-The objective is to identify areas of potential exposure that may warrant further investigation, rather than measure or predict chloride contamination.
+- Configured a containerized PostgreSQL/PostGIS environment and developed a reusable workflow for downloading and importing OpenStreetMap spatial datasets.
+- Completed five Arizona-based spatial SQL analyses involving restaurants, parks, roads, railways, and county-level amenities.
+- Imported OpenStreetMap road and waterway features and the official Adirondack Park boundary into PostGIS, then clipped and projected the datasets for spatial analysis.
+- Developed spatial queries to calculate road lengths by classification and identify river and stream segments within 100 meters of selected roads.
+- Produced maps, charts, and numerical summaries to communicate results and evaluate the limitations of using geographic proximity as an environmental screening indicator.
+
+## Independent Project: Adirondack Road–Freshwater Proximity Analysis
+
+### Background and Research Objective
+
+Winter road maintenance can introduce dissolved salts into freshwater environments through surface runoff, drainage systems, and groundwater transport. Elevated chloride concentrations may affect aquatic ecosystems, making the geographic relationship between transportation infrastructure and freshwater features relevant to environmental screening.
+
+This project examines mapped roads and waterways within Adirondack Park, New York, to identify river and stream segments located within 100 meters of selected roads.
+
+The analysis does not establish whether those roads are salted or whether nearby freshwater features are contaminated.
 
 ### Research Questions
 
 1. Where are mapped rivers and streams distributed throughout Adirondack Park?
-2. How does the total length of mapped roads vary by road classification?
+2. How does total mapped road length vary by OpenStreetMap road classification?
 3. How much mapped river and stream length falls within 100 meters of selected roads?
 
 ### Data Sources
 
-**OpenStreetMap – Geofabrik**
+**OpenStreetMap — Geofabrik**
 
-New York State shapefile extract containing road and waterway features.
+New York State OpenStreetMap shapefile extract containing road and waterway features.
 
-https://download.geofabrik.de/north-america/us/new-york.html
+[Download New York OpenStreetMap data](https://download.geofabrik.de/north-america/us/new-york.html)
 
 OpenStreetMap data © OpenStreetMap contributors, available under the Open Database License (ODbL).
 
 **New York State Adirondack Park Agency**
 
-Official Adirondack Park boundary polygon, commonly referred to as the *Adirondack Blue Line*.
+Official Adirondack Park boundary polygon, commonly referred to as the Adirondack Blue Line.
 
-https://apa.ny.gov/planning/gis/downloads.html
+[Adirondack Park Agency GIS Data](https://apa.ny.gov/planning/gis/downloads.html)
 
 The boundary was obtained from the agency's published GIS feature service.
 
 ### Methodology
 
-Spatial analysis was conducted using PostgreSQL/PostGIS, with Python and GeoPandas for data processing, visualization, and interpretation.
+Spatial analysis was performed using PostgreSQL/PostGIS, with Python and GeoPandas for data processing, visualization, and interpretation.
 
 The workflow involved:
 
 1. Downloading New York State OpenStreetMap shapefiles from Geofabrik.
 2. Importing road and waterway datasets into a PostGIS database.
 3. Importing the official Adirondack Park boundary polygon.
-4. Clipping road and waterway geometries to Adirondack Park.
-5. Reprojecting the derived geometries to NAD83 / UTM Zone 18N (EPSG:26918) for meter-based measurements.
-6. Extracting mapped rivers and streams using the `river` and `stream` OSM classifications.
-7. Calculating total road length by OSM classification.
-8. Identifying portions of waterways within 100 meters of the selected road network using spatial proximity, buffering, and intersection operations.
-9. Generating maps and charts to visualize the results.
+4. Clipping road and waterway geometries to the Adirondack Park boundary.
+5. Reprojecting derived geometries to NAD83 / UTM Zone 18N (EPSG:26918) for meter-based measurements.
+6. Selecting mapped rivers and streams using the OSM `river` and `stream` classifications.
+7. Calculating total road length by classification.
+8. Identifying river and stream portions within 100 meters of selected roads using spatial proximity, buffering, and intersection operations.
+9. Generating maps and charts to summarize the results.
 
-The proximity analysis uses local unions of overlapping road buffers to avoid counting the same portion of an individual waterway more than once.
+The analysis used seven road classifications:
 
-Seven road classifications were included: `motorway`, `trunk`, `primary`, `secondary`, `tertiary`, `residential`, and `unclassified`. Other classifications, including service roads, access ramps, and pedestrian routes, were excluded from the analysis.
+`motorway`, `trunk`, `primary`, `secondary`, `tertiary`, `residential`, and `unclassified`.
+
+Other classifications, including service roads, access ramps, and pedestrian routes, were excluded.
+
+To prevent overlapping road buffers from counting the same portion of an individual waterway multiple times, the proximity analysis used local unions of overlapping buffers before measuring the intersecting waterway geometry.
 
 ### Results
 
@@ -69,53 +100,143 @@ Seven road classifications were included: `motorway`, `trunk`, `primary`, `secon
 | Total mapped river and stream length | 7,354.73 km |
 | Selected road network | 14,102 features |
 | Total selected road length | 11,872.41 km |
-| Waterway features within 100 m of selected roads | 2,116 |
+| Waterway features with portions within 100 m of selected roads | 2,116 |
 | Waterway length within 100 m of selected roads | 1,009.59 km |
 | **Percentage of mapped waterway length within 100 m of roads** | **13.73%** |
 
-The analysis found that approximately **1,009.59 km of mapped rivers and streams, representing 13.73% of the mapped waterway network, lies within 100 meters of the selected road network**.
+Approximately **1,009.59 km of mapped rivers and streams, representing 13.73% of the mapped river and stream network**, lies within 100 meters of the selected road network.
 
 Residential roads account for the largest proportion of the selected road network by length, followed by unclassified, primary, and tertiary roads.
 
-The results highlight geographic locations where further investigation of possible road-salt impacts could be valuable.
+These results identify geographic locations where additional investigation of potential road-salt impacts may be warranted.
 
 ### Visualizations
 
-The independent analysis notebook contains three visualizations:
+The independent Adirondack analysis notebook includes three primary visualizations:
 
-- **Waterway distribution map:** Mapped rivers and streams within Adirondack Park.
-- **Road classification chart:** Total road length by OpenStreetMap classification.
-- **Road–waterway proximity map:** River and stream segments within 100 meters of selected roads.
+- **Waterway distribution map:** Mapped rivers and streams throughout Adirondack Park.
+- **Road classification chart:** Total selected road length by OpenStreetMap classification.
+- **Road–waterway proximity map:** River and stream segments located within 100 meters of selected roads.
 
-The maps include the Adirondack Blue Line in navy blue, legends, scale bars, and north arrows.
+The maps include the Adirondack Blue Line, legends, scale bars, and north arrows.
+
+### Related Interactive WebGIS
+
+The Adirondack analysis also provided the foundation for a subsequent Leaflet-based web mapping project developed for Assignment 6.
+
+**[Explore the interactive Adirondack Road–Freshwater Proximity Inventory](https://parkerjleclair.github.io/gist604b-webgis-leaflet-fa26/)**
+
+**[View the Assignment 6 GitHub repository](https://github.com/parkerjleclair/gist604b-webgis-leaflet-fa26)**
+
+The interactive application expands the geographic inventory to include mapped waterbodies, waterway proximity segments, selected roads, and mapped road–waterway intersections.
 
 ### Limitations
 
 This analysis is intended as a preliminary geographic screening tool.
 
-OpenStreetMap is a community-maintained dataset with variable completeness and positional accuracy. Smaller streams and minor roads may be missing or incompletely mapped.
+OpenStreetMap is a community-maintained dataset. Completeness, classification, and positional accuracy can vary, and some smaller streams or minor roads may be missing or incompletely mapped.
 
-Road classifications do not indicate which roads receive winter salt, the quantity applied, or the frequency of maintenance.
+Road classifications do not indicate which roads receive winter salt, how much salt is applied, or how frequently roads are maintained.
 
-The 100-meter distance is an exploratory threshold and does not represent a scientifically established chloride exposure boundary. Actual chloride transport depends on road-salt application rates, drainage infrastructure, topography, surface runoff, groundwater movement, and hydrologic connectivity.
+The 100-meter distance is an exploratory proximity threshold, not an established environmental exposure boundary. Chloride transport depends on factors including salt application rates, drainage infrastructure, topography, surface runoff, groundwater movement, and hydrologic connectivity.
 
-No water-quality measurements, chloride concentrations, or hydrologic flow models were included. Consequently, the proximity results should not be interpreted as evidence of actual contamination.
+No field measurements of chloride concentrations, water-quality sampling, or hydrologic transport modeling were conducted. Geographic proximity therefore should not be interpreted as evidence of actual contamination.
 
-## Arizona OSM & PostGIS Analysis
+## Arizona OpenStreetMap and PostGIS Analysis
 
-The Arizona portion of this repository demonstrates foundational spatial SQL and database operations using statewide OpenStreetMap data.
+The Arizona component of this repository demonstrates foundational spatial SQL and database operations using statewide OpenStreetMap data.
 
-The prepared SQL analyses include:
+Five analyses were developed:
 
-1. Restaurant location distribution
-2. Park area by county
-3. Restaurant proximity to streets
-4. Railway density by county
-5. County amenity synthesis
+1. **Restaurant location distribution** – Querying and summarizing restaurant locations.
+2. **Park area by county** – Geographic measurement and county-level aggregation.
+3. **Restaurant proximity to streets** – Distance-based spatial analysis.
+4. **Railway density by county** – Spatial measurement and aggregation.
+5. **County amenity synthesis** – Combining and summarizing mapped amenities.
 
-These exercises demonstrate feature filtering, spatial intersections, distance calculations, geographic measurements, spatial joins, and aggregation.
+These exercises demonstrate feature filtering, spatial intersections, proximity calculations, geographic measurements, spatial joins, and aggregation.
 
-The analyses are executed and visualized through `notebooks/osm_postgis_queries.ipynb`.
+The Arizona analyses are executed and visualized through:
+
+`notebooks/osm_postgis_queries.ipynb`
+
+## How to View / Run
+
+### View the Analysis
+
+The repository's SQL queries, Python source code, and Jupyter notebooks can be inspected directly on GitHub.
+
+The main notebooks are:
+
+- `notebooks/setup_osm_postgis.ipynb` – Database and data preparation workflow
+- `notebooks/osm_postgis_queries.ipynb` – Arizona spatial SQL analyses
+- `notebooks/osm_postgis_adirondacks.ipynb` – Independent Adirondack proximity analysis
+
+### Development Environment
+
+This project was developed in GitHub Codespaces using PostgreSQL 15 and PostGIS 3.3 in a Docker container.
+
+The repository includes Docker and development container configuration files.
+
+To reproduce the analysis, clone the repository or open it in GitHub Codespaces, then prepare the Python environment and database services.
+
+### Start the PostGIS Container
+
+From the repository root:
+
+```bash
+docker compose up -d
+```
+
+Verify that the database container is running:
+
+```bash
+docker ps
+```
+
+### Prepare the Spatial Databases
+
+A reusable data preparation workflow is provided in:
+
+`src/setup_osm_postgis.py`
+
+This workflow supports database creation, enabling PostGIS, downloading and extracting Geofabrik shapefiles, and importing selected spatial datasets.
+
+Setup is demonstrated in:
+
+`notebooks/setup_osm_postgis.ipynb`
+
+Two PostgreSQL databases were used:
+
+- `arizona` – Original assignment analyses
+- `adirondacks` – Independent Adirondack freshwater proximity analysis
+
+The Adirondack analysis additionally requires the official park boundary in the `adirondack_boundary` table and the prepared spatial tables:
+
+- `roads_park`
+- `waterways_park`
+
+The Adirondack notebook contains the clipping and preparation workflow. Its database setup and clipping controls can be enabled when preparing a new environment.
+
+### Run the Analysis Notebooks
+
+Open the appropriate notebook in VS Code or GitHub Codespaces, select the configured Python environment, and execute the cells after preparing the required database and spatial datasets.
+
+**Arizona analysis:**
+
+`notebooks/osm_postgis_queries.ipynb`
+
+**Adirondack analysis:**
+
+`notebooks/osm_postgis_adirondacks.ipynb`
+
+The Adirondack notebook reads SQL queries from `sql/adirondacks/`, executes them against PostGIS, and generates maps, charts, and numerical summaries.
+
+### Data Availability
+
+Large downloaded datasets, extracted shapefiles, and running PostgreSQL databases are not stored in this repository.
+
+Reproducing the analysis requires downloading the source data and preparing the corresponding PostGIS tables.
 
 ## Repository Structure
 
@@ -148,70 +269,37 @@ The analyses are executed and visualized through `notebooks/osm_postgis_queries.
 └── README.md
 ```
 
-## Environment and Setup
+### Key Files and Directories
 
-This project was developed using GitHub Codespaces with PostgreSQL 15 and PostGIS 3.3 running in a Docker container.
+- **`.devcontainer/`** – GitHub Codespaces development configuration.
+- **`notebooks/`** – Setup, Arizona analyses, and Adirondack analyses.
+- **`sql/arizona/`** – Five Arizona OpenStreetMap SQL analysis scripts.
+- **`sql/adirondacks/`** – SQL queries used for the independent Adirondack analysis.
+- **`src/setup_osm_postgis.py`** – Reusable spatial database preparation code.
+- **`configure_adirondack_notebook.py`** – Supporting notebook configuration script.
+- **`docker-compose.yml`** – Container configuration for PostgreSQL/PostGIS.
+- **`pyproject.toml`** – Python project configuration and dependencies.
+- **`uv.lock`** – Locked Python dependencies for reproducibility.
+- **`README.md`** – Project overview, methodology, results, and reproduction instructions.
 
-### Start the PostGIS Container
+## Skills Demonstrated
 
-From the repository root, run:
-
-```bash
-docker compose up -d
-```
-
-Confirm the database container is running:
-
-```bash
-docker ps
-```
-
-### Set Up the Spatial Databases
-
-The repository contains a reusable Python setup function in:
-
-`src/setup_osm_postgis.py`
-
-The function creates a PostgreSQL database, enables PostGIS, downloads and extracts Geofabrik shapefiles, and imports selected spatial datasets.
-
-The setup workflow is demonstrated in:
-
-`notebooks/setup_osm_postgis.ipynb`
-
-Two databases were used for this assignment:
-
-- `arizona` — original assignment analyses
-- `adirondacks` — independent road-salt exposure analysis
-
-The Adirondack analysis additionally requires the official park boundary, stored in the `adirondack_boundary` table, and two clipped, projected spatial tables:
-
-- `roads_park`
-- `waterways_park`
-
-The Adirondack notebook contains the clipping workflow. Database setup and clipping controls can be enabled when preparing a new environment.
-
-### Run the Analysis Notebooks
-
-Open the notebooks in VS Code or GitHub Codespaces, select the project's Python environment, and execute the notebook cells in order after preparing the required databases.
-
-**Arizona analysis:**
-
-`notebooks/osm_postgis_queries.ipynb`
-
-**Adirondack analysis:**
-
-`notebooks/osm_postgis_adirondacks.ipynb`
-
-The Adirondack notebook reads SQL queries from `sql/adirondacks/`, executes them against PostGIS, and generates the figures and numerical summaries.
-
-### Data Storage
-
-Large downloaded datasets, extracted shapefiles, and the running PostgreSQL databases are not stored in this GitHub repository.
-
-The repository contains the Python source code, SQL queries, Jupyter notebooks, and saved analysis outputs. Reproducing the analysis in a new environment requires downloading the source datasets and preparing the corresponding PostGIS tables.
+- Downloading and processing OpenStreetMap geospatial datasets
+- Configuring PostgreSQL and PostGIS spatial databases
+- Importing and transforming vector GIS data
+- Working with coordinate reference systems and projected geometries
+- Writing and executing spatial SQL queries
+- Performing spatial joins, buffering, intersections, and proximity analyses
+- Calculating geographic lengths, areas, and summary statistics
+- Automating data preparation with Python
+- Using GeoPandas and Jupyter notebooks for spatial visualization
+- Creating maps and charts to communicate geographic analysis
+- Evaluating the assumptions and limitations of preliminary environmental screening workflows
 
 ## Project Summary
 
-This assignment demonstrates an integrated geospatial workflow combining automated data acquisition, relational spatial databases, spatial SQL, Python analysis, and cartographic visualization.
+This project demonstrates a geospatial workflow combining automated data acquisition, relational spatial databases, spatial SQL, Python analysis, and cartographic visualization.
 
-The independent Adirondack analysis applies these techniques to a real environmental concern: the potential interaction between road-salt runoff and freshwater ecosystems in a region where road maintenance and water-quality protection are both important.
+The independent Adirondack analysis applies these techniques to an environmental research question: identifying mapped freshwater features near roads in a region where winter road maintenance and water-quality protection are important considerations.
+
+The findings provide a geographic starting point for further investigation, not a verified assessment of road-salt application, chloride exposure, or freshwater contamination.
